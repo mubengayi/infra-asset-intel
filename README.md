@@ -8,9 +8,8 @@ End-to-end infrastructure asset information, BIM integration, data engineering, 
 
 ## Live demo (public report)
 
-**Open the published report:**  
-<a href="https://app.fabric.microsoft.com/view?r=eyJrIjoiYjU3NTM0NDktZmY0Ny00MWViLTgwZDQtYzQwYTM3N2Y2YTY5IiwidCI6IjNkMGFjOTczLWNkM2ItNGE1OC04ODhkLTAyNDZlM2VkYWNlZSJ9&pageName=6d57b9fd38e66ca9d7f5" target="_blank" rel="noopener noreferrer">Infrastructure Asset Intelligence — public Power BI report</a>  
-_If clicking the link replaces this page instead of opening a new tab, right-click it and choose "Open link in new tab"._
+**Open the published report by right-clicking the link below and choosing "Open link in new tab" or "Open link in new window":**  
+<a href="https://app.fabric.microsoft.com/view?r=eyJrIjoiYjU3NTM0NDktZmY0Ny00MWViLTgwZDQtYzQwYTM3N2Y2YTY5IiwidCI6IjNkMGFjOTczLWNkM2ItNGE1OC04ODhkLTAyNDZlM2VkYWNlZSJ9&pageName=6d57b9fd38e66ca9d7f5" target="_blank" rel="noopener noreferrer">Infrastructure Asset Intelligence — public Power BI report</a>
 
 **Embed (iframe):**
 
