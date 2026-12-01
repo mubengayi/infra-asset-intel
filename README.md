@@ -9,7 +9,8 @@ End-to-end infrastructure asset information, BIM integration, data engineering, 
 ## Live demo (public report)
 
 **Open the published report:**  
-[Infrastructure Asset Intelligence — public Power BI report](https://app.fabric.microsoft.com/view?r=eyJrIjoiYjU3NTM0NDktZmY0Ny00MWViLTgwZDQtYzQwYTM3N2Y2YTY5IiwidCI6IjNkMGFjOTczLWNkM2ItNGE1OC04ODhkLTAyNDZlM2VkYWNlZSJ9&pageName=6d57b9fd38e66ca9d7f5)
+<a href="https://app.fabric.microsoft.com/view?r=eyJrIjoiYjU3NTM0NDktZmY0Ny00MWViLTgwZDQtYzQwYTM3N2Y2YTY5IiwidCI6IjNkMGFjOTczLWNkM2ItNGE1OC04ODhkLTAyNDZlM2VkYWNlZSJ9&pageName=6d57b9fd38e66ca9d7f5" target="_blank" rel="noopener noreferrer">Infrastructure Asset Intelligence — public Power BI report</a>  
+_If clicking the link replaces this page instead of opening a new tab, right-click it and choose "Open link in new tab"._
 
 **Embed (iframe):**
 
@@ -73,7 +74,7 @@ Semantic model: [`powerbi/documentation/semantic_model.md`](powerbi/documentatio
 1. Sync `fabric/modules/*.py` → Lakehouse `Files/modules/` and `config/*.yaml` → `Files/config/`.  
 2. Run Data Factory pipeline (or notebooks Day 1 → Day 3) per runbooks under `docs/`.  
 3. Refresh the internal Direct Lake semantic model; public Import copy refreshes on its schedule/publish.  
-4. Open the [public report](https://app.fabric.microsoft.com/view?r=eyJrIjoiYjU3NTM0NDktZmY0Ny00MWViLTgwZDQtYzQwYTM3N2Y2YTY5IiwidCI6IjNkMGFjOTczLWNkM2ItNGE1OC04ODhkLTAyNDZlM2VkYWNlZSJ9&pageName=6d57b9fd38e66ca9d7f5).
+4. Open the <a href="https://app.fabric.microsoft.com/view?r=eyJrIjoiYjU3NTM0NDktZmY0Ny00MWViLTgwZDQtYzQwYTM3N2Y2YTY5IiwidCI6IjNkMGFjOTczLWNkM2ItNGE1OC04ODhkLTAyNDZlM2VkYWNlZSJ9&pageName=6d57b9fd38e66ca9d7f5" target="_blank" rel="noopener noreferrer">public report</a> (if it replaces this page, right-click and choose "Open link in new tab").
 
 ## Repository layout
 
