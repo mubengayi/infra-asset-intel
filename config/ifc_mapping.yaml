@@ -1,0 +1,42 @@
+# IFC entity / classification → enterprise component category mapping.
+# Expand after inspecting the selected sample IFC file (Day 0/2).
+
+version: 1
+
+sample:
+  preferred_source: buildingSMART IFC4.x-IF — ACCA Bridge-for-MINnD (Viadotto Acerno)
+  repository: https://github.com/buildingSMART/IFC4.x-IF
+  path: IFC-files/ACCA/Bridge-for-MINnD
+  expected_schema: IFC4X3_ADD2
+  lakehouse_path: Files/bronze/ifc/
+  use_preextracted_fallback: false
+
+component_categories:
+  - DECK
+  - PIER
+  - ABUT
+  - BEAR
+  - GIRD
+  - FNDN
+  - OTHER
+
+# Map IfcType (and optional ObjectType) to ComponentCategory.
+# Populate from actual extracted IfcType values — do not invent entities.
+ifc_type_rules: []
+  # - ifc_type: IfcBeam
+  #   maps_to: GIRD
+  # - ifc_type: IfcSlab
+  #   object_type_contains: DECK
+  #   maps_to: DECK
+
+property_sets:
+  extract_all: true
+  priority_names: []
+
+demo_asset_links: []
+  # Manual Verified demo mappings (enterprise AssetID → IFC GlobalId)
+  # - asset_id: ON-TOR-BRG-EXAMPLE
+  #   global_id: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  #   component_category: DECK
+  #   mapping_status: Verified
+  #   mapping_method: ManualConfig

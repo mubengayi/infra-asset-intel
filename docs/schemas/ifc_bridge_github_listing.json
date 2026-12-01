@@ -1,0 +1,50 @@
+[
+  {
+    "name": "README.md",
+    "path": "IFC-files/ACCA/Bridge-for-MINnD/README.md",
+    "sha": "8fd42f8ae1c33876dbb14470157f763320d12de6",
+    "size": 749,
+    "url": "https://api.github.com/repos/buildingSMART/IFC4.x-IF/contents/IFC-files/ACCA/Bridge-for-MINnD/README.md?ref=main",
+    "html_url": "https://github.com/buildingSMART/IFC4.x-IF/blob/main/IFC-files/ACCA/Bridge-for-MINnD/README.md",
+    "git_url": "https://api.github.com/repos/buildingSMART/IFC4.x-IF/git/blobs/8fd42f8ae1c33876dbb14470157f763320d12de6",
+    "download_url": "https://raw.githubusercontent.com/buildingSMART/IFC4.x-IF/main/IFC-files/ACCA/Bridge-for-MINnD/README.md",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/buildingSMART/IFC4.x-IF/contents/IFC-files/ACCA/Bridge-for-MINnD/README.md?ref=main",
+      "git": "https://api.github.com/repos/buildingSMART/IFC4.x-IF/git/blobs/8fd42f8ae1c33876dbb14470157f763320d12de6",
+      "html": "https://github.com/buildingSMART/IFC4.x-IF/blob/main/IFC-files/ACCA/Bridge-for-MINnD/README.md"
+    }
+  },
+  {
+    "name": "Viadotto Acerno.jpg",
+    "path": "IFC-files/ACCA/Bridge-for-MINnD/Viadotto Acerno.jpg",
+    "sha": "7a84aef3d610b04bdfad57116795e26d293225f8",
+    "size": 489359,
+    "url": "https://api.github.com/repos/buildingSMART/IFC4.x-IF/contents/IFC-files/ACCA/Bridge-for-MINnD/Viadotto%20Acerno.jpg?ref=main",
+    "html_url": "https://github.com/buildingSMART/IFC4.x-IF/blob/main/IFC-files/ACCA/Bridge-for-MINnD/Viadotto%20Acerno.jpg",
+    "git_url": "https://api.github.com/repos/buildingSMART/IFC4.x-IF/git/blobs/7a84aef3d610b04bdfad57116795e26d293225f8",
+    "download_url": "https://raw.githubusercontent.com/buildingSMART/IFC4.x-IF/main/IFC-files/ACCA/Bridge-for-MINnD/Viadotto%20Acerno.jpg",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/buildingSMART/IFC4.x-IF/contents/IFC-files/ACCA/Bridge-for-MINnD/Viadotto%20Acerno.jpg?ref=main",
+      "git": "https://api.github.com/repos/buildingSMART/IFC4.x-IF/git/blobs/7a84aef3d610b04bdfad57116795e26d293225f8",
+      "html": "https://github.com/buildingSMART/IFC4.x-IF/blob/main/IFC-files/ACCA/Bridge-for-MINnD/Viadotto%20Acerno.jpg"
+    }
+  },
+  {
+    "name": "Viadotto Acerno.zip",
+    "path": "IFC-files/ACCA/Bridge-for-MINnD/Viadotto Acerno.zip",
+    "sha": "d465a269e8ae249bc68ad9eba410c1e4dd896c32",
+    "size": 8364131,
+    "url": "https://api.github.com/repos/buildingSMART/IFC4.x-IF/contents/IFC-files/ACCA/Bridge-for-MINnD/Viadotto%20Acerno.zip?ref=main",
+    "html_url": "https://github.com/buildingSMART/IFC4.x-IF/blob/main/IFC-files/ACCA/Bridge-for-MINnD/Viadotto%20Acerno.zip",
+    "git_url": "https://api.github.com/repos/buildingSMART/IFC4.x-IF/git/blobs/d465a269e8ae249bc68ad9eba410c1e4dd896c32",
+    "download_url": "https://raw.githubusercontent.com/buildingSMART/IFC4.x-IF/main/IFC-files/ACCA/Bridge-for-MINnD/Viadotto%20Acerno.zip",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/buildingSMART/IFC4.x-IF/contents/IFC-files/ACCA/Bridge-for-MINnD/Viadotto%20Acerno.zip?ref=main",
+      "git": "https://api.github.com/repos/buildingSMART/IFC4.x-IF/git/blobs/d465a269e8ae249bc68ad9eba410c1e4dd896c32",
+      "html": "https://github.com/buildingSMART/IFC4.x-IF/blob/main/IFC-files/ACCA/Bridge-for-MINnD/Viadotto%20Acerno.zip"
+    }
+  }
+]

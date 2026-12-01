@@ -1,0 +1,25 @@
+# Map Ontario TYPE 1 / MATERIAL 1 / CATEGORY tokens → IFC ComponentCategory.
+# Used for Candidate BIM mappings (not as-built GlobalId handover).
+
+version: 1
+
+# First matching rule wins (case-insensitive substring on combined type|material|category)
+rules:
+  - match_any: ["deck", "slab"]
+    component_category: DECK
+  - match_any: ["girder", "beam", "steel beam", "box girder"]
+    component_category: GIRD
+  - match_any: ["pier", "column", "bent"]
+    component_category: PIER
+  - match_any: ["abutment", "abut"]
+    component_category: ABUT
+  - match_any: ["bearing"]
+    component_category: BEAR
+  - match_any: ["foundation", "footing", "pile"]
+    component_category: FNDN
+  - match_any: ["culvert", "rigid frame", "box culvert"]
+    component_category: OTHER
+  - match_any: ["concrete", "steel", "timber", "truss", "arch"]
+    component_category: OTHER
+
+default_component_category: OTHER

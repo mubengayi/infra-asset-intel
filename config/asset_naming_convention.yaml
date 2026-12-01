@@ -1,0 +1,30 @@
+# ISO 19650-inspired portfolio naming convention (not official ISO compliance).
+# Example: ON-TOR-BRG-00412 / ON-TOR-BRG-00412-DECK
+
+version: 1
+pattern: "{geo}-{org}-{class}-{ref}"
+component_pattern: "{geo}-{org}-{class}-{ref}-{component}"
+
+tokens:
+  geo: ON
+  org: TOR
+  class_by_asset_type:
+    Bridge: BRG
+    Culvert: CUL
+    ElevatedRoadway: ELV
+    OtherStructure: STR
+  ref:
+    source: SourceAssetID
+    # Normalize STR_ID to a stable reference token (alphanumeric, uppercased).
+    transform: normalize_alnum_upper
+  component_examples:
+    - DECK
+    - PIER
+    - ABUT
+    - BEAR
+    - GIRD
+    - FNDN
+
+notes:
+  - Enterprise AssetID is generated in Silver; SourceAssetID always preserved.
+  - Do not treat IFC GlobalId as AssetID.

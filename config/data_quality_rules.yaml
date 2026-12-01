@@ -1,0 +1,52 @@
+version: 2
+
+quality_score_weights:
+  asset_id_exists_unique: 0.25
+  geographic_coordinates_valid: 0.20
+  construction_year_available: 0.15
+  condition_information_available: 0.20
+  inspection_dates_valid: 0.20
+
+rules:
+  - id: REQ_SOURCE_ASSET_ID
+    severity: Critical
+    description: SourceAssetID must not be null
+  - id: UNQ_SOURCE_ASSET_ID
+    severity: High
+    description: SourceAssetID must be unique within source system
+  - id: RNG_YEAR_BUILT
+    severity: Medium
+    description: Construction year within acceptable historical range
+    params:
+      min_year: 1800
+      max_year_offset_from_current: 1
+  - id: VAL_COORDINATES
+    severity: High
+    description: Latitude/longitude must be valid for WGS84 analytics CRS
+    params:
+      lat_min: 41.0
+      lat_max: 57.0
+      lon_min: -95.0
+      lon_max: -74.0
+  - id: DOM_TORONTO_CONDITION
+    severity: Medium
+    description: Toronto published Condition domain when present
+    params:
+      allowed_values: [Good, Fair, Poor]
+  - id: RNG_ONTARIO_BCI
+    severity: Medium
+    description: Ontario BCI must be between 0 and 100 when present
+    params:
+      min_value: 0
+      max_value: 100
+  - id: VAL_MAINTENANCE_COST
+    severity: Medium
+    description: Cost_SYN must be non-negative when present
+  - id: VAL_IFC_GLOBALID
+    severity: High
+    description: IFC GlobalId must be present for extracted components
+  - id: REF_BIM_MAPPING
+    severity: High
+    description: BIM mapping must reference valid asset and component records
+
+severities: [Critical, High, Medium, Low]

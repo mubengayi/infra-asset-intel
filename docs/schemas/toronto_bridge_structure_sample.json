@@ -1,0 +1,5 @@
+{
+  "note": "Live feature queries to the Toronto FeatureServer returned HTTP 503 wait timeouts from this environment on 2026-11-26. Layer metadata (?f=pjson) succeeded and is captured in toronto_bridge_structure_layer.json. Re-query from Fabric (Azure) or stage an export for Bronze.",
+  "endpoint": "https://gis.toronto.ca/arcgis/rest/services/cot_geospatial24/FeatureServer/3/query",
+  "features": []
+}

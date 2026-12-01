@@ -1,0 +1,24 @@
+# Mirror of the Microsoft Fabric Environment package list for this project.
+# Install/publish via Fabric UI (Environment), not a local venv.
+# Environment name: env-infra-geo-bim
+
+name: env-infra-geo-bim
+description: >
+  Fabric Environment for Infrastructure Asset Intelligence MVP —
+  geospatial processing and IFC extraction (pinned to workspace install).
+
+channels:
+  - defaults
+
+dependencies:
+  - pip
+  - pip:
+      - geopandas==1.2.0
+      - ifcopenshell==0.9.0.post1
+      - pyogrio==0.13.0
+      - pyyaml
+
+notes:
+  - Shapely / pyproj typically install as GeoPandas dependencies.
+  - Prefer Environment packages over session %pip for Data Factory reproducibility.
+  - pandas is available in Fabric runtimes; pin explicitly in UI if required.

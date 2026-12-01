@@ -1,0 +1,55 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+*.code-workspace
+
+# Python (local helpers only — Fabric is primary runtime)
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+
+# Secrets / credentials
+.env
+.env.*
+!.env.example
+*.pfx
+*.pem
+secrets/
+**/credentials*.json
+**/servicePrincipal*.json
+
+# Fabric / Power BI local caches and large binaries
+*.pbix.bak
+*.pbit.bak
+~$*
+
+# Large raw downloads (prefer Lakehouse Bronze; keep small samples only)
+data/raw/
+*.zip
+*.gpkg
+*.gdb/
+
+# IFC binaries can be large — keep pointers in docs; allow small samples explicitly
+data/sample/**/*.ifc
+!data/sample/.gitkeep
+
+# Logs / temp
+*.log
+tmp/
+temp/
+.cache/
+
+# Personal / career materials — local only (never push)
+private/
+**/portfolio_cv_bullets.md
+**/resume*
+**/cv*
+**/CV*

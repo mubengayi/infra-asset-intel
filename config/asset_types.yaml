@@ -1,0 +1,26 @@
+# Standard asset type classification for Silver/Gold layers.
+# Map source-specific STR_TYPE / CATEGORY values during Silver conform.
+
+version: 1
+default_type: OtherStructure
+
+standard_types:
+  - code: Bridge
+    description: Bridge structure
+  - code: Culvert
+    description: Culvert structure
+  - code: ElevatedRoadway
+    description: Elevated roadway / expressway structure component
+  - code: OtherStructure
+    description: Other infrastructure structure
+
+# Populate after profiling distinct Toronto STR_TYPE / CATEGORY values (Day 1).
+source_mappings:
+  toronto_bridge_structure:
+    field_priority:
+      - CATEGORY
+      - STR_TYPE
+    rules: []
+    # Example (replace with observed values):
+    # - when_contains: { field: CATEGORY, value: Bridge }
+    #   maps_to: Bridge
