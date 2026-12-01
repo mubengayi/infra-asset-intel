@@ -490,14 +490,12 @@ No composite risk/priority score.
 | ----- | ----- |
 | README (how it works, architecture summary, how to run pipeline) | `README.md` |
 | Design decisions / ADRs | `docs/design-decisions.md` |
-| Data dictionary | `docs/data-dictionary.md` |
+| Data dictionary | `docs/data-model.md` |
 | Data source register (final) | `docs/data-source-register.md` |
-| Lineage notes | `docs/lineage.md` |
+| Lineage notes | `docs/architecture.md` |
 | Limitations | `docs/limitations.md` |
-| BIM/IFC notes | `docs/bim-ifc-integration.md` |
-| Screenshots | `powerbi/screenshots/`, Lakehouse/pipeline shots in docs |
-| Walkthrough video (optional) | Linked from README |
-| Personal resume bullets | Keep under local `private/` (gitignored); only claim what was built |
+| BIM/IFC notes | `docs/schemas/ifc_sample_selection.md`, `docs/design-decisions.md` |
+| Screenshots | `powerbi/screenshots/` (includes pipeline, lineage and semantic model views) |
 
 ### Exit criteria (Day 5)
 
@@ -599,15 +597,15 @@ The MVP is done when **all** are true:
 5. Ontario links use documented matching statuses (no silent ID equality).
 6. Synthetic rows are filterable and labelled.
 7. IFC extraction path exists (live IfcOpenShell **or** documented fallback).
-8. Power BI three pages work, including quality/BIM and freshness KPI.
+8. Power BI report pages work, including quality/BIM and freshness KPI.
 9. Documentation and diagrams committed; secrets absent.
 10. Project reference success criteria (§21.1) can be affirmed without exaggeration.
 
 ---
 
-## 16. Suggested execution order for AI-assisted implementation
+## 16. Suggested execution order for implementation
 
-When building with Cursor (or similar), implement in this sequence and stop to verify after each block:
+When building, implement in this sequence and stop to verify after each block:
 
 1. Repo skeleton + config YAML + `.gitignore`
 2. Day 0 spike notes + Environment package doc

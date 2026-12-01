@@ -1087,7 +1087,7 @@ Analyse:
 
 ## 12.1 Report structure
 
-Three pages, retaining engineering analytics and data quality emphasis with BIM governance.
+Four pages as built (see `powerbi/documentation/report_pages.md`), retaining engineering analytics and data quality emphasis with BIM governance.
 
 ### Page 1 — Infrastructure Asset Overview and Capital Planning
 
@@ -1238,7 +1238,7 @@ Deliverables: Star schema in Gold, successful orchestrated run, reconciliation m
 2. Dashboard and Lakehouse screenshots.
 3. Repository cleanup (no secrets).
 4. 3–5 minute walkthrough recording (optional but recommended).
-5. Public README and limitations aligned to what was actually built (personal resume wording stays local under `private/`).
+5. Public README and limitations aligned to what was actually built.
 
 ## 13.8 MVP prioritisation
 
@@ -1277,23 +1277,20 @@ Recommended repository: `infra_asset_intel`
 ```text
 infra_asset_intel/
 │
-├── README.md
-│
 ├── docs/
-│   ├── project_reference.md
-│   ├── project-overview.md
 │   ├── architecture.md
-│   ├── architecture-diagram.png
 │   ├── data-model.md
-│   ├── data-model-diagram.png
-│   ├── data-dictionary.md
 │   ├── data-source-register.md
-│   ├── data-quality-framework.md
-│   ├── bim-ifc-integration.md
-│   ├── lineage.md
+│   ├── day1_bronze_runbook.md
+│   ├── day2_silver_runbook.md
+│   ├── day3_gold_runbook.md
+│   ├── day4_powerbi_runbook.md
 │   ├── design-decisions.md
 │   ├── implementation-plan.md
-│   └── limitations.md
+│   ├── limitations.md
+│   ├── project_reference.md
+│   ├── roadmap.md
+│   └── schemas/                # source samples and schema notes
 │
 ├── data/
 │   ├── sample/                 # small public samples safe to commit
@@ -1302,43 +1299,41 @@ infra_asset_intel/
 ├── fabric/
 │   ├── environments/
 │   │   └── environment.yml     # documented package list for Fabric Environment
-│   ├── notebooks/
-│   │   ├── nb_ingest_toronto_inventory.ipynb
-│   │   ├── nb_ingest_ontario_bridge_conditions.ipynb
-│   │   ├── nb_extract_ifc_metadata.ipynb
-│   │   ├── nb_generate_synthetic_maintenance.ipynb
-│   │   ├── nb_silver_conform_assets.ipynb
-│   │   ├── nb_data_quality.ipynb
-│   │   └── nb_gold_dimensional_model.ipynb
+│   ├── notebooks/              # Fabric notebooks (exported as .py)
+│   │   ├── nb_ingest_toronto_inventory.py
+│   │   ├── nb_ingest_ontario_bridge_conditions.py
+│   │   ├── nb_bronze_ifc_inventory.py
+│   │   ├── nb_extract_ifc_metadata.py
+│   │   ├── nb_silver_conform_assets.py
+│   │   ├── nb_ontario_match_and_enrich.py
+│   │   ├── nb_generate_synthetic_maintenance.py
+│   │   ├── nb_data_quality.py
+│   │   ├── nb_gold_dimensional_model.py
+│   │   └── nb_gold_kpi_validation.py
 │   ├── modules/                # shared .py helpers synced to Lakehouse Files
-│   ├── sql/
-│   │   ├── create_dimensions.sql
-│   │   ├── create_facts.sql
-│   │   ├── create_mapping_tables.sql
-│   │   └── quality_metrics.sql
-│   └── pipelines/
-│       └── pl_infra_asset_intel.json  # exported pipeline definition if available
+│   ├── sql/                    # DDL and quality-metric references
+│   └── pipelines/              # Data Factory pipeline notes (day 1-3)
 │
-├── config/
+├── config/                     # YAML rules, synced to Lakehouse Files/config
+│   ├── asset_naming_convention.yaml
 │   ├── asset_types.yaml
 │   ├── data_quality_rules.yaml
-│   ├── asset_naming_convention.yaml
-│   ├── toronto_ontario_matching.yaml
-│   └── ifc_mapping.yaml
+│   ├── ifc_mapping.yaml
+│   ├── ifc_type_material_map.yaml
+│   └── toronto_ontario_matching.yaml
 │
 ├── powerbi/
-│   ├── screenshots/
-│   ├── measures/
-│   └── documentation/
+│   ├── documentation/          # report pages and semantic model
+│   ├── measures/               # DAX measures
+│   └── screenshots/
 │
 ├── tests/
-│   ├── test_validation_rules.py      # pure functions where extractable
-│   ├── test_ifc_extraction.py
+│   ├── test_validation_rules.py    # pure functions where extractable
 │   ├── test_matching_rules.py
-│   └── notebook_assertions.md       # checklist for Fabric assertion cells
+│   └── notebook_assertions.md      # checklist for Fabric assertion cells
 │
-├── .gitignore
-└── private/                          # local-only personal materials (gitignored)
+├── README.md
+└── .gitignore
 ```
 
 Notes:
@@ -1485,11 +1480,9 @@ Condition forecasting and prioritisation using real historical series where poss
 
 ---
 
-# 20. PERSONAL CAREER MATERIALS (NOT IN REMOTE REPO)
+# 20. PUBLIC DEMO
 
-Resume bullets, target-role mapping, and outreach drafts are kept **local only** under `private/` (gitignored). They are not part of the published project documentation.
-
-**Public demo:** see README live report URL (Import mode); internal copy uses Direct Lake on SQL (ADR-009).
+**Public report:** see the README live report link (Import mode). The internal workspace copy uses Direct Lake on SQL (ADR-009).
 
 ---
 
@@ -1526,9 +1519,9 @@ The MVP is demonstrable when:
 
 ---
 
-# 24. IMPORTANT IMPLEMENTATION GUIDELINES FOR AI CODING ASSISTANTS
+# 24. IMPLEMENTATION GUIDELINES
 
-The project will be developed using an AI-assisted workflow (e.g. Cursor). This document is the primary project specification.
+This document is the primary project specification. The guidelines below apply to any contributor, human or automated.
 
 ## 24.1 General development principles
 
@@ -1601,12 +1594,12 @@ Recommended sequence:
 8. Quality + quarantine + scores.
 9. Gold dimensional model + reconciliation fact.
 10. Wire full Data Factory pipeline.
-11. Power BI three pages.
+11. Power BI report pages.
 12. Tests/assertions + documentation + demo.
 
 After each major stage: verify counts, schemas, quality results, update docs, confirm prior functionality still works.
 
-## 24.7 AI coding assistant must not
+## 24.7 Contributors must not
 
 * Invent data sources or download URLs.
 * Assume fields without inspecting source schemas.
