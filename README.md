@@ -56,6 +56,8 @@ There is **no required local Python/venv**. Python runs in Fabric notebooks atta
 | Power BI (4 pages) + public publish | Done |
 | Docs polish / screenshots / ADR-009 | Done |
 
+**What's next:** see the [post-MVP roadmap](docs/roadmap.md) (hardening, deeper BIM/IFC, digital twin foundation, predictive maintenance, expansion).
+
 ## Day 4 — Power BI (as built)
 
 Four report pages on Gold — [`powerbi/documentation/report_pages.md`](powerbi/documentation/report_pages.md):
@@ -79,7 +81,7 @@ Semantic model: [`powerbi/documentation/semantic_model.md`](powerbi/documentatio
 
 ```text
 config/                  # YAML rules (sync to Lakehouse Files/config)
-docs/                    # reference, plan, ADRs, portfolio bullets
+docs/                    # reference, plan, ADRs, limitations, roadmap
 fabric/
   environments/          # Environment package mirror
   notebooks/             # Fabric notebooks (paste into Fabric)
