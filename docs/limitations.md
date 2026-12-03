@@ -8,6 +8,7 @@ Update as implementation progresses.
 * Ontario Bridge Conditions release used for MVP is a point-in-time open dataset (≈2020 vintage metadata); not a live operational feed.
 * Toronto `STR_ID` and Ontario `ID (SITE N°)` are different identifier systems — matches are Candidate (automatic) or Verified (manual only), never blind ID equality.
 * No public as-built IFC models for specific Toronto bridges; BIM demo uses a public sample model with explicit typology heuristic mapping.
+* Where Toronto `YEAR_BUILT` is missing, `ConstructionYear` is filled from the matched Ontario record (ADR-013). The source of each filled year is recorded only in the mapping `Notes`, not as a column on `DimAsset`.
 * Detailed work-order costs/contractors are generally unavailable in open data → `*_SYN` enrichment on real rehab rows (flagged `CostIsSynthetic`).
 
 ## Platform
@@ -23,6 +24,6 @@ Update as implementation progresses.
 * No composite risk / priority score — intentionally removed; use condition, overdue inspections, and maintenance spend directly.
 * Asset Information Quality Score is a portfolio methodology, not an ISO/engineering standard.
 * Condition methodologies must not be compared as if identical (`Condition` vs `ConditionCategory`).
-* IFC↔asset links are demonstrative typology matches, not as-built Toronto GlobalIds.
+* IFC↔asset links are demonstrative typology matches, not as-built Toronto GlobalIds. Only matched **bridges** are linked (the sample IFC has no culvert components), so BIM Mapped % is a share of all assets, not of bridges (ADR-014).
 * Power BI maintenance page (spend / work orders / contractor) uses **synthetic enrichment** on real rehab rows — not billed municipal financials.
 * Inspection / BCI history visuals are strongest for **Ontario-matched** assets; many Toronto municipal assets remain Unmatched by design.

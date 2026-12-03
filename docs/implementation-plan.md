@@ -465,7 +465,7 @@ No composite risk/priority score.
 | Item | Action |
 | ----- | ----- |
 | Assertions | Notebook cells or `tests/notebook_assertions.md` checklist executed |
-| Pure functions | `tests/test_validation_rules.py`, `tests/test_matching_rules.py` for extractable helpers |
+| Pure functions | `tests/test_validation_rules.py`, `tests/test_matching_rules.py`, `tests/test_bim_mapping_rules.py` for extractable helpers |
 | KPI reconcile | Spot-check Power BI totals vs Spark/SQL counts |
 | Diagrams | Architecture + star schema (Draw.io/Excalidraw → `docs/`) |
 

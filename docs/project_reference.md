@@ -1330,6 +1330,7 @@ infra_asset_intel/
 ├── tests/
 │   ├── test_validation_rules.py    # pure functions where extractable
 │   ├── test_matching_rules.py
+│   ├── test_bim_mapping_rules.py
 │   └── notebook_assertions.md      # checklist for Fabric assertion cells
 │
 ├── README.md

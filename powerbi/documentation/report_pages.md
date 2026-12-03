@@ -61,7 +61,7 @@ Four pages on Gold. Titles below match the published report.
 | Table | `BridgeAssetBIMMapping` + component name + IfcType (Candidate typology links; mapped assets) |
 | Bar | Data Quality Log Count by Error Description |
 
-**Disclaimer:** IFC links are Ontario type/material heuristics against a sample model — not Toronto as-built GlobalIds.
+**Disclaimer:** IFC links are Ontario type/material heuristics against a sample model — not Toronto as-built GlobalIds. Only matched bridges are linked; culverts are not (ADR-014), so the Asset Type split in the bar chart will show bridges only. Consider adding "bridges only" to the page subtitle.
 
 ---
 

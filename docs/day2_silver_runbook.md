@@ -37,11 +37,12 @@ nb_silver_conform_assets
 
 * `DataQuarantine` is only populated for **Critical/High** issues (e.g. missing/duplicate IDs, invalid coordinates, bad BIM refs). **Medium/Low** findings go to `DataQualityLog` only. If your portfolio was clean on High/Critical rules, the table could previously be missing — current notebooks always create it (possibly 0 rows).
 * Ontario matching never uses `STR_ID == site id`. Output is **Toronto-complete** (one map row per Toronto asset). Statuses: `Candidate` / `Unmatched` / `Verified` (Verified **only** via config overrides).
-* Matching restores V1’s high-yield scope: Ontario candidates limited to the Toronto bbox; name-only allowed within that bbox (no 500 m cap). Plus SpatialAndName tight/wide bands. Thresholds in `config/toronto_ontario_matching.yaml`.
-* The old “~610” figure was Ontario-in-bbox **map rows** (Candidate+Unmatched), not Toronto Candidate count. Map is now Toronto-complete (~1829 rows); watch **Candidate+Verified** as the real match metric.
+* Matching uses accuracy-first multi-signal one-to-one resolution (`MultiSignal_MutualBest`): 300 m geographic search radius, weighted proximity/name/type/year scoring (missing year excluded from denominator), Bridge-vs-Culvert conflict rejection, mutual-best 1:1 assignment (zero duplicate Ontario sites), and an ambiguity margin between the best and second-best candidates. Per-signal audit scores and rejection reasons are written to `Notes` (no schema changes). Thresholds and weights live in `config/toronto_ontario_matching.yaml`.
+* Map is Toronto-complete (~1,829 rows); watch **Candidate+Verified** and **Duplicate Ontario assignments (must be 0)** in the notebook diagnostics.
+* After matching, a missing Toronto `YEAR_BUILT` is filled from the matched Ontario record (ADR-013) and `silver_asset` is rewritten; the notebook prints how many years were filled. Matching itself always uses Toronto's source year (restored from Bronze).
 * Expect many Unmatched Toronto rows: Ontario BCI is primarily provincial/MTO inventory.
 * `Owner` on silver_asset comes from Toronto `CON_AGENCY` (no ManagingOrganisation).
-* IFC→asset mappings seeded as **Candidate** demo links (Ontario TYPE/MATERIAL heuristic) — not as-built Toronto BIM.
+* IFC→asset mappings seeded as **Candidate** demo links (Ontario TYPE/MATERIAL heuristic) — not as-built Toronto BIM. Bridges only (culverts excluded); IFC components are categorised by IfcType first; component choice is deterministic and span-aware (ADR-014). The notebook prints the IfcType→category counts, Ontario span columns found, culverts excluded and span-aware picks — review these after each run. Re-sync `config/ifc_mapping.yaml` and `fabric/modules/ifc_category_map.py` to the Lakehouse.
 * Synthetic enrichment writes `*_SYN` fields on **real rehab** rows (and optional WorkOrder generators); Gold surfaces `CostIsSynthetic`.
 * If IFC extract fails on `ifcopenshell.util.element`, ensure Environment has a recent IfcOpenShell; property sets can be empty and components still land.
 
