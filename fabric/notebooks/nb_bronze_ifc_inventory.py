@@ -18,7 +18,6 @@ if MODULES not in sys.path:
 from ingestion_meta import (  # noqa: E402
     build_ingestion_record,
     resolve_pipeline_run_id,
-    spark_safe_row,
 )
 from paths import BRONZE_IFC, TABLE_BRONZE_INGESTION_LOG, TABLE_BRONZE_PROFILE  # noqa: E402
 
@@ -75,39 +74,41 @@ else:
         "then re-run for IfcOpenShell smoke test."
     )
 
-profile = spark_safe_row(
-    {
-        "SourceId": "SRC-IFC-SAMPLE-001",
-        "PipelineRunId": run_id,
-        "RowCount": int(product_count),
-        "ColumnCount": 0,
-        "ColumnNamesJson": "[]",
-        "IfcSchemaVersion": schema_version,
-        "IfcSamplePath": sample_path,
-        "IfcOpenError": open_error,
-        "IfcFileCount": int(listing["IfcFileCount"]),
-        "ZipFileCount": int(listing["ZipFileCount"]),
-        "IfcFilesJson": listing["IfcFilesJson"],
-        "ZipFilesJson": listing["ZipFilesJson"],
-    }
-)
+# NOTE: bronze_source_profile and bronze_ingestion_log are shared with the Toronto and
+# Ontario ingest notebooks, which write numbers as numbers (RowCount, ColumnCount,
+# RecordCount = long; IsSyntheticSource = boolean). Do NOT stringify these rows with
+# spark_safe_row — Delta cannot merge string with long (DELTA_FAILED_TO_MERGE_FIELDS).
+# Every value below is a real int or a non-null str, so Spark infers stable types.
+profile = {
+    "SourceId": "SRC-IFC-SAMPLE-001",
+    "PipelineRunId": run_id,
+    "RowCount": int(product_count),
+    "ColumnCount": 0,
+    "ColumnNamesJson": "[]",
+    "IfcSchemaVersion": schema_version or "",
+    "IfcSamplePath": sample_path or "",
+    "IfcOpenError": open_error or "",
+    "IfcFileCount": int(listing["IfcFileCount"]),
+    "ZipFileCount": int(listing["ZipFileCount"]),
+    "IfcFilesJson": listing["IfcFilesJson"],
+    "ZipFilesJson": listing["ZipFilesJson"],
+}
 spark.createDataFrame([profile]).write.format("delta").mode("append").option(
     "mergeSchema", "true"
 ).saveAsTable(TABLE_BRONZE_PROFILE)
 
-log_row = spark_safe_row(
-    build_ingestion_record(
-        source_id="SRC-IFC-SAMPLE-001",
-        source_name="IFC sample (Viadotto Acerno / bridge sample)",
-        source_url_or_path=sample_path or BRONZE_IFC,
-        pipeline_run_id=run_id,
-        record_count=int(product_count),
-        target_path=BRONZE_IFC,
-        target_table="",
-        status="Succeeded" if (ifc_files or zip_files) else "Failed",
-        notes="Inventory only on Day 1; full extract is Day 2 nb_extract_ifc_metadata",
-        extra={"IfcSchemaVersion": schema_version, "IfcOpenError": open_error},
-    )
+# Same builder (and therefore the same column types) as the Toronto/Ontario log rows.
+log_row = build_ingestion_record(
+    source_id="SRC-IFC-SAMPLE-001",
+    source_name="IFC sample (Viadotto Acerno / bridge sample)",
+    source_url_or_path=sample_path or BRONZE_IFC,
+    pipeline_run_id=run_id,
+    record_count=int(product_count),
+    target_path=BRONZE_IFC,
+    target_table="",
+    status="Succeeded" if (ifc_files or zip_files) else "Failed",
+    notes="Inventory only on Day 1; full extract is Day 2 nb_extract_ifc_metadata",
+    extra={"IfcSchemaVersion": schema_version, "IfcOpenError": open_error},
 )
 spark.createDataFrame([log_row]).write.format("delta").mode("append").option(
     "mergeSchema", "true"
