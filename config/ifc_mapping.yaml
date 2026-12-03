@@ -20,14 +20,37 @@ component_categories:
   - FNDN
   - OTHER
 
-# Map IfcType (and optional ObjectType) to ComponentCategory.
-# Populate from actual extracted IfcType values — do not invent entities.
-ifc_type_rules: []
-  # - ifc_type: IfcBeam
-  #   maps_to: GIRD
-  # - ifc_type: IfcSlab
-  #   object_type_contains: DECK
-  #   maps_to: DECK
+# Map IfcType to ComponentCategory (first matching rule wins).
+# IfcType is the primary signal; `name_contains` (optional, any-of) refines a rule using
+# the component Name/ObjectType. IfcTypes with no rule fall back to keyword heuristics.
+# Standard IFC entity names only — review against the IfcType values actually extracted
+# (silver_bim_component) and adjust. These mirror DEFAULT_IFC_TYPE_RULES in
+# fabric/modules/ifc_category_map.py; this file overrides the code default when non-empty.
+ifc_type_rules:
+  - ifc_type: IfcBeam
+    name_contains: [diaphragm, crossbeam]
+    maps_to: OTHER
+  - ifc_type: IfcBeam
+    name_contains: [predalle, slab, deck]
+    maps_to: DECK
+  - ifc_type: IfcBeam
+    maps_to: GIRD
+  - ifc_type: IfcSlab
+    maps_to: DECK
+  - ifc_type: IfcColumn
+    maps_to: PIER
+  - ifc_type: IfcPile
+    maps_to: FNDN
+  - ifc_type: IfcFooting
+    maps_to: FNDN
+  - ifc_type: IfcBearing
+    maps_to: BEAR
+  - ifc_type: IfcMechanicalFastener
+    maps_to: OTHER
+  - ifc_type: IfcFastener
+    maps_to: OTHER
+  - ifc_type: IfcReinforcingBar
+    maps_to: OTHER
 
 property_sets:
   extract_all: true

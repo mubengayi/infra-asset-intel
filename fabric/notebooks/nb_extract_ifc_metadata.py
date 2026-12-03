@@ -14,11 +14,20 @@ MODULES = "/lakehouse/default/Files/modules"
 if MODULES not in sys.path:
     sys.path.append(MODULES)
 
-from ifc_category_map import map_ontario_to_component_category  # noqa: E402
+from column_names import sanitize_delta_column_name  # noqa: E402
+from ifc_category_map import (  # noqa: E402
+    classify_ifc_component,
+    is_culvert,
+    map_ontario_to_component_category,
+    parse_ontario_span_count,
+    select_component,
+)
 from ingestion_meta import resolve_pipeline_run_id, spark_safe_row, utc_now_iso  # noqa: E402
 from paths import (  # noqa: E402
     BRONZE_IFC,
     TABLE_BRONZE_IFC_EXTRACT,
+    TABLE_BRONZE_ONTARIO,
+    TABLE_BRONZE_PROFILE,
     TABLE_SILVER_ASSET,
     TABLE_SILVER_ASSET_SOURCE_MAP,
     TABLE_SILVER_BIM_COMPONENT,
@@ -122,21 +131,8 @@ for el in products:
                     )
                 )
 
-    blob = f"{ifc_type} {name} {object_type} {material_name}".lower()
-    if "deck" in blob or "slab" in blob:
-        category = "DECK"
-    elif "pier" in blob or "column" in blob:
-        category = "PIER"
-    elif "abut" in blob:
-        category = "ABUT"
-    elif "bearing" in blob:
-        category = "BEAR"
-    elif "beam" in blob or "girder" in blob:
-        category = "GIRD"
-    elif "foundation" in blob or "footing" in blob:
-        category = "FNDN"
-    else:
-        category = "OTHER"
+    # IfcType first (config/ifc_mapping.yaml ifc_type_rules); name text only as fallback.
+    category = classify_ifc_component(ifc_type, name, object_type, material_name)
 
     if global_id:
         component_rows.append(
@@ -175,20 +171,84 @@ comps_by_cat: dict[str, list[dict]] = {}
 for c in component_rows:
     comps_by_cat.setdefault(c["ComponentCategory"], []).append(c)
 
+# Component categories by IfcType (review: do the categories look right for this model?)
+_ctype = {}
+for c in component_rows:
+    key = (c["IfcType"], c["ComponentCategory"])
+    _ctype[key] = _ctype.get(key, 0) + 1
+print("IfcType -> ComponentCategory counts:")
+for (t_, c_), n_ in sorted(_ctype.items(), key=lambda kv: -kv[1]):
+    print(f"  {t_:<28} {c_:<6} {n_}")
+
+# Ontario span info from Bronze (best-effort; mapping still works if unavailable).
+# NUMBER OF SPAN / CELLS first, else the (n)=length listing in SPAN DETAILS (m).
+span_by_site: dict[str, int] = {}
+try:
+    _rename_map = {}
+    try:
+        _prof = (
+            spark.table(TABLE_BRONZE_PROFILE)
+            .filter("SourceId = 'SRC-ON-BCI-001'")
+            .orderBy("PipelineRunId", ascending=False)
+            .limit(1)
+            .toPandas()
+        )
+        if len(_prof) and str(_prof.iloc[0].get("SourceColumnRenameMapJson") or "").strip():
+            _rename_map = json.loads(_prof.iloc[0]["SourceColumnRenameMapJson"])
+    except Exception as exc:  # noqa: BLE001
+        print("Rename map from profile unavailable; using sanitized names:", exc)
+
+    _ont = spark.table(TABLE_BRONZE_ONTARIO).toPandas()
+
+    def _resolve_col(original):
+        for cand in (_rename_map.get(original), sanitize_delta_column_name(original)):
+            if cand and cand in _ont.columns:
+                return cand
+        return None
+
+    _id_col = _resolve_col("ID (SITE N°)")
+    _n_col = _resolve_col("NUMBER OF SPAN / CELLS")
+    _d_col = _resolve_col("SPAN DETAILS (m)")
+    print("Ontario span columns:", {"id": _id_col, "spans": _n_col, "details": _d_col})
+    if _id_col and (_n_col or _d_col):
+        for _, _r in _ont.iterrows():
+            _site = str(_r[_id_col] or "").strip()
+            if not _site:
+                continue
+            _n = parse_ontario_span_count(
+                _r[_n_col] if _n_col else None, _r[_d_col] if _d_col else None
+            )
+            if _n is not None:
+                span_by_site[_site] = _n
+    else:
+        print("WARNING: Ontario span columns not found; span-aware selection disabled")
+except Exception as exc:  # noqa: BLE001
+    print("WARNING: could not load Ontario span info:", exc)
+print("Ontario sites with a parsed span count:", len(span_by_site))
+
+asset_by_id = {str(r["AssetID"]): r for r in assets.to_dict(orient="records")}
+
 map_rows = []
+skipped_culverts = 0
+span_aware = 0
 linked = source_maps[source_maps["MappingStatus"].isin(["Candidate", "Verified"])]
 for _, m in linked.iterrows():
+    arow = asset_by_id.get(str(m["AssetID"]))
+    # The sample IFC is a bridge model: it has no culvert components to link to.
+    if is_culvert(m.get("OntarioCategory"), (arow or {}).get("AssetType")):
+        skipped_culverts += 1
+        continue
     cat = map_ontario_to_component_category(
         m.get("OntarioType1"), m.get("OntarioMaterial1"), m.get("OntarioCategory")
     )
     pool = comps_by_cat.get(cat) or comps_by_cat.get("OTHER") or component_rows
     if not pool:
         continue
-    # Deterministic pick: hash asset id into pool
-    idx = abs(hash(str(m["AssetID"]))) % len(pool)
-    comp = pool[idx]
-    arow = assets[assets["AssetID"] == m["AssetID"]]
-    source_asset = arow.iloc[0]["SourceAssetID"] if len(arow) else None
+    span_count = span_by_site.get(str(m.get("SourceAssetID_Ontario") or "").strip())
+    comp, basis = select_component(pool, str(m["AssetID"]), span_count)
+    if span_count is not None:
+        span_aware += 1
+    source_asset = arow["SourceAssetID"] if arow else None
     map_rows.append(
         {
             "AssetID": m["AssetID"],
@@ -207,12 +267,16 @@ for _, m in linked.iterrows():
             "PipelineRunId": run_id,
             "Notes": (
                 "Demonstrative typology link using Ontario TYPE/MATERIAL → IFC category; "
-                "not an as-built Toronto GlobalId mapping"
+                f"not an as-built Toronto GlobalId mapping. Basis: {basis}"
             ),
         }
     )
 
-print("BIM Candidate mappings:", len(map_rows))
+print(
+    "BIM Candidate mappings:", len(map_rows),
+    "| culverts excluded:", skipped_culverts,
+    "| span-aware picks:", span_aware,
+)
 write_typed_table(spark, map_rows, SILVER_BIM_MAPPING, TABLE_SILVER_BIM_MAPPING)
 display(spark.table(TABLE_SILVER_BIM_MAPPING).limit(10))
 print("DONE nb_extract_ifc_metadata")
