@@ -1,19 +1,27 @@
-# Toronto ↔ Ontario matching rules.
+# Toronto ↔ Ontario multi-signal one-to-one matching rules.
 # NEVER assume STR_ID == Ontario "ID (SITE N°)".
 # Verified status is MANUAL ONLY via verified_overrides.
 #
 # Grain: Toronto-complete (one map row per Toronto asset).
-# Ontario candidates are restricted to the Toronto bbox (same scope as V1).
-# Name-only matches are allowed within that bbox (no extra 500 m cap).
+# Accuracy-first: geographic candidate radius + multi-signal scoring +
+# mutual-best 1:1 assignment + ambiguity margin. No unbounded name-only matches.
 
-version: 4
+version: 5
 
 matching:
-  max_distance_metres: 100
-  owner_distance_metres: 150
-  min_name_similarity: 0.55
+  max_distance_metres: 300
+  min_match_score: 0.65
+  min_score_margin: 0.05
+  min_name_score_unless_close: 0.20
+  close_distance_override_metres: 50
   restrict_ontario_to_toronto_bbox: true
-  # Automatic rules emit Candidate only — never Verified
+  weights:
+    geo: 0.40
+    name: 0.32
+    type: 0.16
+    year: 0.12
+  # Automatic rules emit Candidate only — never Verified.
+  # Missing YearBuilt is excluded from the denominator (weights renormalized).
 
 statuses:
   - Verified   # manual overrides only

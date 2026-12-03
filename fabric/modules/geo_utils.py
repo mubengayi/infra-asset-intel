@@ -24,7 +24,7 @@ def haversine_metres(lat1: float, lon1: float, lat2: float, lon2: float) -> floa
     dphi = math.radians(lat2 - lat1)
     dlmb = math.radians(lon2 - lon1)
     a = math.sin(dphi / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dlmb / 2) ** 2
-    return 2 * r * math.asin(math.sqrt(a))
+    return 2 * r * math.asin(math.sqrt(min(1.0, a)))
 
 
 def point_wkt(lon: Optional[float], lat: Optional[float]) -> Optional[str]:

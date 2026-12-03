@@ -18,10 +18,11 @@ from column_names import build_column_rename_map  # noqa: E402
 from condition_utils import bci_to_condition_category, parse_optional_int  # noqa: E402
 from geo_utils import parse_float  # noqa: E402
 from ingestion_meta import resolve_pipeline_run_id, utc_now_iso  # noqa: E402
-from matching import match_ontario_to_toronto  # noqa: E402
+from matching import fill_missing_construction_year, match_ontario_to_toronto  # noqa: E402
 from paths import (  # noqa: E402
     TABLE_BRONZE_ONTARIO,
     TABLE_BRONZE_PROFILE,
+    TABLE_BRONZE_TORONTO,
     TABLE_SILVER_ASSET,
     TABLE_SILVER_ASSET_SOURCE_MAP,
     TABLE_SILVER_INSPECTION,
@@ -29,6 +30,7 @@ from paths import (  # noqa: E402
 )
 from spark_typed import to_date, write_typed_table  # noqa: E402
 from table_schemas import (  # noqa: E402
+    SILVER_ASSET,
     SILVER_ASSET_SOURCE_MAP,
     SILVER_INSPECTION,
     SILVER_MAINTENANCE,
@@ -108,6 +110,30 @@ assets = spark.table(TABLE_SILVER_ASSET).toPandas()
 toronto_rows = assets.to_dict(orient="records")
 print("Silver assets:", len(toronto_rows))
 
+# Matching must score on Toronto's *source* year only. silver_asset may already hold
+# a year filled from Ontario by a previous run of this notebook, which would feed
+# back into scoring. Restore the source year from Bronze before matching.
+try:
+    _bt = spark.table(TABLE_BRONZE_TORONTO).select("STR_ID", "YEAR_BUILT").toPandas()
+    _source_year = {}
+    for _, _br in _bt.iterrows():
+        _sid = str(_br["STR_ID"] or "").strip()
+        _yr = parse_optional_int(_br["YEAR_BUILT"])
+        if _sid and _yr is not None and _sid not in _source_year:
+            _source_year[_sid] = _yr
+    for t in toronto_rows:
+        t["ConstructionYear"] = _source_year.get(str(t["SourceAssetID"]))
+    print("Restored Toronto source YEAR_BUILT from Bronze:", len(_source_year))
+except Exception as exc:  # noqa: BLE001
+    print("WARNING: could not restore source YEAR_BUILT from Bronze:", exc)
+
+year_missing_before = sum(
+    1
+    for t in toronto_rows
+    if t.get("ConstructionYear") is None or t["ConstructionYear"] != t["ConstructionYear"]
+)
+print("Toronto assets missing YEAR_BUILT (source):", year_missing_before)
+
 from matching import extract_lat_lon  # noqa: E402
 from geo_utils import in_toronto_bbox  # noqa: E402
 
@@ -121,19 +147,27 @@ print(f"Silver coords usable: {n_coords}/{len(toronto_rows)}")
 print(f"Ontario sites in Toronto bbox (V1 scope): {ont_in_bbox}/{len(ontario_rows)}")
 
 # %%
-# High-yield Toronto-complete matching (V1 bbox scope + user SpatialAndName bands)
+# Accuracy-first multi-signal 1:1 Toronto-complete matching
 match_cfg = {
-    "max_distance_metres": 100.0,
-    "owner_distance_metres": 150.0,
-    "min_name_similarity": 0.55,
+    "max_distance_metres": 300.0,
+    "min_match_score": 0.65,
+    "min_score_margin": 0.05,
+    "min_name_score_unless_close": 0.20,
+    "close_distance_override_metres": 50.0,
     "restrict_ontario_to_toronto_bbox": True,
+    "weights": {"geo": 0.40, "name": 0.32, "type": 0.16, "year": 0.12},
 }
 verified_overrides = []
 try:
     from config_loader import load_yaml
 
     cfg = load_yaml("toronto_ontario_matching.yaml")
-    match_cfg.update(cfg.get("matching") or {})
+    loaded_m = cfg.get("matching") or {}
+    for k, v in loaded_m.items():
+        if k == "weights" and isinstance(v, dict):
+            match_cfg["weights"] = {**match_cfg["weights"], **v}
+        else:
+            match_cfg[k] = v
     verified_overrides = cfg.get("verified_overrides") or []
     print("Loaded matching config:", match_cfg)
 except Exception as exc:  # noqa: BLE001
@@ -143,9 +177,11 @@ import inspect
 
 _match_kwargs = {
     "max_distance_m": float(match_cfg["max_distance_metres"]),
-    "owner_distance_m": float(match_cfg["owner_distance_metres"]),
-    "min_name_similarity": float(match_cfg["min_name_similarity"]),
-    "owner_needles": ["Provincial", "MTO"],
+    "min_match_score": float(match_cfg["min_match_score"]),
+    "min_score_margin": float(match_cfg["min_score_margin"]),
+    "min_name_score_unless_close": float(match_cfg["min_name_score_unless_close"]),
+    "close_distance_override_m": float(match_cfg["close_distance_override_metres"]),
+    "weights": match_cfg.get("weights"),
     "verified_overrides": verified_overrides,
     "restrict_ontario_to_toronto_bbox": bool(
         match_cfg.get("restrict_ontario_to_toronto_bbox", True)
@@ -164,6 +200,17 @@ if _dropped:
 
 mappings = match_ontario_to_toronto(toronto_rows, ontario_rows, **_match_kwargs)
 
+# Gap-fill: if Toronto YEAR_BUILT is missing, take it from the matched Ontario record.
+# Runs after matching (no feedback into scores); provenance is appended to Notes.
+years_filled = fill_missing_construction_year(toronto_rows, mappings, ontario_rows)
+print(
+    f"ConstructionYear filled from Ontario: {years_filled} "
+    f"(still missing: {year_missing_before - years_filled})"
+)
+if years_filled:
+    write_typed_table(spark, toronto_rows, SILVER_ASSET, TABLE_SILVER_ASSET)
+    print("silver_asset rewritten with filled ConstructionYear")
+
 map_rows = []
 for m in mappings:
     map_rows.append(
@@ -178,21 +225,45 @@ for m in mappings:
 
 status_counts = {}
 method_counts = {}
+unmatched_reasons = {}
+ont_assigned_counts = {}
 for m in map_rows:
-    status_counts[m["MappingStatus"]] = status_counts.get(m["MappingStatus"], 0) + 1
+    st = m["MappingStatus"]
+    status_counts[st] = status_counts.get(st, 0) + 1
     method_counts[m["MappingMethod"]] = method_counts.get(m["MappingMethod"], 0) + 1
+    if st in {"Candidate", "Verified"} and m.get("SourceAssetID_Ontario"):
+        oid = m["SourceAssetID_Ontario"]
+        ont_assigned_counts[oid] = ont_assigned_counts.get(oid, 0) + 1
+    elif st == "Unmatched":
+        reason = str(m.get("Notes") or "").split("(")[0].strip()
+        unmatched_reasons[reason] = unmatched_reasons.get(reason, 0) + 1
+
+dup_ontario = {k: v for k, v in ont_assigned_counts.items() if v > 1}
 matched_n = status_counts.get("Candidate", 0) + status_counts.get("Verified", 0)
 print("Toronto-complete mappings:", len(map_rows), status_counts)
 print("Candidate+Verified (Toronto assets with Ontario link):", matched_n)
 print("MappingMethod breakdown:", method_counts)
-print(
-    "Note: the historic '~610' figure was Ontario-in-bbox map rows "
-    "(Candidate+Unmatched), not Toronto Candidate count."
-)
+print("Duplicate Ontario assignments (must be 0):", len(dup_ontario))
+print("Unmatched reason breakdown:", unmatched_reasons)
 
 assert len(map_rows) == len(toronto_rows), "Map must include every Toronto asset"
+assert len({m["AssetID"] for m in map_rows}) == len(map_rows), "Duplicate AssetID in map"
+assert len(dup_ontario) == 0, f"One-to-one violation: duplicate Ontario assignments {dup_ontario}"
 
 write_typed_table(spark, map_rows, SILVER_ASSET_SOURCE_MAP, TABLE_SILVER_ASSET_SOURCE_MAP)
+
+# Inspect lowest-confidence Candidates for manual spot-checking
+cand_sorted = sorted(
+    [m for m in map_rows if m["MappingStatus"] == "Candidate"],
+    key=lambda x: x["MappingConfidence"],
+)
+print("Lowest-confidence 10 Candidates (spot-check):")
+for c in cand_sorted[:10]:
+    print(
+        f"  {c['AssetID']} <-> {c['SourceAssetID_Ontario']} "
+        f"conf={c['MappingConfidence']} dist={c['DistanceMetres']}m "
+        f"sim={c['NameSimilarity']} | {c['OntarioStructureName']} | {c['Notes']}"
+    )
 
 # %%
 inspection_rows = []
